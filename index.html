@@ -5,39 +5,150 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#ffffff" />
-  <title>老人大字屏</title>
+  <meta name="theme-color" content="#0d47a1" /> <title>老人大字屏</title>
   <style>
+    /* ==========================================================================
+       主题变量配置（默认启动主题已改为：舒适深蓝）
+       ========================================================================== */
+    /* 1. 舒适深蓝主题（默认） */
+    :root, [data-theme="deep-blue"] {
+      --app-bg: #f0f4f8;
+      --preview-bg: linear-gradient(135deg, #0d47a1 0%, #001340 100%);
+      --fullscreen-bg: radial-gradient(circle, #0d47a1 0%, #000a26 100%);
+      --preview-border: 4px double #90caf9;
+      --text-color: #ffffff;
+      --text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6), -1px -1px 0 #000a26;
+      --hint-color: rgba(144, 202, 249, 0.8);
+      --btn-bg: linear-gradient(180deg, #bbdefb 0%, #90caf9 100%);
+      --btn-color: #0d47a1;
+      --btn-border: #64b5f6;
+      --fs-border: inset 0 0 0 12px #000a26, inset 0 0 0 16px #90caf9;
+      --label-color: #0d47a1;
+    }
+
+    /* 2. 喜庆红金主题 */
+    [data-theme="red-gold"] {
+      --app-bg: #faf6ee;
+      --preview-bg: linear-gradient(135deg, #d32f2f 0%, #880e4f 100%);
+      --fullscreen-bg: radial-gradient(circle, #d32f2f 0%, #6a0000 100%);
+      --preview-border: 4px double #ffd700;
+      --text-color: #ffd700;
+      --text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6), -1px -1px 0 #5f0000;
+      --hint-color: rgba(255, 235, 161, 0.7);
+      --btn-bg: linear-gradient(180deg, #ffe082 0%, #ffd700 100%);
+      --btn-color: #7f0000;
+      --btn-border: #ffb300;
+      --fs-border: inset 0 0 0 12px #6a0000, inset 0 0 0 16px #ffd700;
+      --label-color: #8e1c1c;
+    }
+
+    /* 3. 护眼墨绿主题 */
+    [data-theme="dark-green"] {
+      --app-bg: #f1f7f1;
+      --preview-bg: linear-gradient(135deg, #1b5e20 0%, #00330c 100%);
+      --fullscreen-bg: radial-gradient(circle, #1b5e20 0%, #002205 100%);
+      --preview-border: 4px double #a5d6a7;
+      --text-color: #fff59d;
+      --text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6), -1px -1px 0 #002205;
+      --hint-color: rgba(165, 214, 167, 0.8);
+      --btn-bg: linear-gradient(180deg, #c8e6c9 0%, #a5d6a7 100%);
+      --btn-color: #004d40;
+      --btn-border: #81c784;
+      --fs-border: inset 0 0 0 12px #002205, inset 0 0 0 16px #a5d6a7;
+      --label-color: #1b5e20;
+    }
+
+    /* 4. 高反差黑黄主题 */
+    [data-theme="high-contrast"] {
+      --app-bg: #f5f5f5;
+      --preview-bg: #000000;
+      --fullscreen-bg: #000000;
+      --preview-border: 4px solid #ffeb3b;
+      --text-color: #ffeb3b;
+      --text-shadow: 2px 2px 2px rgba(0,0,0,0.8);
+      --hint-color: #ffffff;
+      --btn-bg: linear-gradient(180deg, #ffffff 0%, #e0e0e0 100%);
+      --btn-color: #000000;
+      --btn-border: #9e9e9e;
+      --fs-border: inset 0 0 0 12px #ffeb3b;
+      --label-color: #212121;
+    }
+
+    /* 5. 经典黑白主题（原版回归优化） */
+    [data-theme="white-black"] {
+      --app-bg: #f5f5f5;
+      --preview-bg: #ffffff;
+      --fullscreen-bg: #ffffff;
+      --preview-border: 3px solid #212121;
+      --text-color: #212121;
+      --text-shadow: none;
+      --hint-color: #757575;
+      --btn-bg: linear-gradient(180deg, #424242 0%, #212121 100%);
+      --btn-color: #ffffff;
+      --btn-border: #212121;
+      --fs-border: inset 0 0 0 8px #212121;
+      --label-color: #212121;
+    }
+
+    /* ==========================================================================
+       基础布局样式
+       ========================================================================== */
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: #f5f5f5;
-      color: #212121;
+      background: var(--app-bg);
+      transition: background 0.3s ease;
     }
     .app {
       display: flex;
       flex-direction: column;
       min-height: 100%;
-      padding: 12px;
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      padding: 16px;
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    
+    /* 顶部标题与主题切换区域 */
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
     }
     .label {
-      font-size: 14px;
-      color: #757575;
-      margin-bottom: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--label-color);
+      transition: color 0.3s ease;
     }
+    .theme-selector {
+      font-size: 15px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--label-color);
+      background-color: #fff;
+      color: var(--label-color);
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+    }
+
+    /* 大字显示框 */
     .preview-wrap {
       flex: 1;
-      min-height: 180px;
-      background: #fff;
-      border-radius: 8px;
-      padding: 16px;
+      min-height: 200px;
+      background: var(--preview-bg);
+      border: var(--preview-border);
+      border-radius: 12px;
+      padding: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      margin-bottom: 16px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      transition: all 0.3s ease;
     }
     #preview {
       width: 100%;
@@ -45,58 +156,73 @@
       text-align: center;
       word-break: break-word;
       line-height: 1.25;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--text-color);
+      text-shadow: var(--text-shadow);
+      transition: color 0.3s ease, text-shadow 0.3s ease;
     }
+
+    /* 控制面板 */
     .panel {
       background: #fff;
-      border-radius: 8px;
-      padding: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.06);
+      border: 1px solid #e0e0e0;
     }
     textarea {
       width: 100%;
-      min-height: 88px;
+      min-height: 96px;
       font-size: 20px;
       line-height: 1.4;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 12px;
       resize: vertical;
       font-family: inherit;
+      background: #fffdf9;
     }
     textarea:focus {
-      outline: 2px solid #1565c0;
-      border-color: #1565c0;
+      outline: 2px solid var(--label-color);
+      border-color: var(--label-color);
     }
     .btn {
       display: block;
       width: 100%;
-      margin-top: 12px;
-      min-height: 56px;
-      font-size: 18px;
-      font-weight: 600;
-      color: #fff;
-      background: #1565c0;
-      border: none;
-      border-radius: 8px;
+      margin-top: 14px;
+      min-height: 60px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--btn-color);
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      border-radius: 10px;
       cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+      transition: transform 0.1s ease, all 0.3s ease;
     }
-    .btn:active { background: #0d47a1; }
+    .btn:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
 
+    /* 全屏显示模式 */
     #fullscreen {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background: #fff;
-      color: #000;
+      background: var(--fullscreen-bg);
+      color: var(--text-color);
       flex-direction: column;
       align-items: stretch;
       justify-content: center;
-      padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
-        max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      padding: max(32px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right))
+        max(32px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
       cursor: pointer;
       touch-action: manipulation;
+      box-shadow: var(--fs-border);
+      transition: all 0.3s ease;
     }
     #fullscreen.active { display: flex; }
     #fullscreenText {
@@ -108,25 +234,30 @@
       text-align: center;
       word-break: break-word;
       line-height: 1.2;
-      font-weight: 700;
+      font-weight: 800;
       overflow: hidden;
+      color: var(--text-color);
+      text-shadow: var(--text-shadow);
     }
     #fullscreenHint {
       font-size: 16px;
-      color: rgba(0,0,0,.45);
+      color: var(--hint-color);
       text-align: center;
       flex-shrink: 0;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
     }
     @media (orientation: portrait) {
       #fullscreen.active::before {
-        content: "请将手机横过来查看";
+        content: "请将手机横过来查看 ↻";
         position: absolute;
-        top: max(12px, env(safe-area-inset-top));
+        top: max(24px, env(safe-area-inset-top));
         left: 0;
         right: 0;
         text-align: center;
-        font-size: 14px;
-        color: #757575;
+        font-size: 16px;
+        font-weight: bold;
+        color: var(--hint-color);
+        text-shadow: 1px 1px 4px rgba(0,0,0,0.6);
         pointer-events: none;
       }
     }
@@ -134,7 +265,17 @@
 </head>
 <body>
   <div class="app">
-    <p class="label">大字预览（输入后自动更新）</p>
+    <div class="header-row">
+      <p class="label">大字预览（自动更新）</p>
+      <select class="theme-selector" id="themeSelect" aria-label="切换屏幕主题">
+        <option value="deep-blue">🌌 舒适深蓝</option>
+        <option value="red-gold">🧧 喜庆红金</option>
+        <option value="dark-green">🍵 护眼墨绿</option>
+        <option value="high-contrast">👓 高反差黑黄</option>
+        <option value="white-black">▫️ 经典黑白</option>
+      </select>
+    </div>
+
     <div class="preview-wrap" id="previewBox">
       <div id="preview">请输入文字</div>
     </div>
@@ -157,7 +298,31 @@
     const fullscreen = document.getElementById("fullscreen");
     const fullscreenText = document.getElementById("fullscreenText");
     const btnFullscreen = document.getElementById("btnFullscreen");
+    const themeSelect = document.getElementById("themeSelect");
 
+    // ==========================================================================
+    // 主题切换逻辑
+    // ==========================================================================
+    function initTheme() {
+      // 默认主题变更为舒适深蓝 'deep-blue'
+      const savedTheme = localStorage.getItem("elder-screen-theme") || "deep-blue";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      themeSelect.value = savedTheme;
+    }
+
+    themeSelect.addEventListener("change", (e) => {
+      const selectedTheme = e.target.value;
+      document.documentElement.setAttribute("data-theme", selectedTheme);
+      localStorage.setItem("elder-screen-theme", selectedTheme);
+      
+      // 颜色切换后重新校准全屏字号与预览
+      if (fullscreen.classList.contains("active")) updateFullscreen();
+      updatePreview();
+    });
+
+    // ==========================================================================
+    // 核心文字适配与交互逻辑
+    // ==========================================================================
     function displayText() {
       const t = input.value.trim();
       return t || DEFAULT_TEXT;
@@ -195,7 +360,7 @@
       fullscreenText.textContent = displayText();
       requestAnimationFrame(() => {
         const hint = document.getElementById("fullscreenHint");
-        const pad = 48;
+        const pad = 64; 
         const box = {
           clientWidth: fullscreen.clientWidth - pad,
           clientHeight: fullscreen.clientHeight - (hint ? hint.offsetHeight : 24) - pad
@@ -236,6 +401,9 @@
     }
 
     fullscreen.addEventListener("click", closeFullscreen);
+    
+    // 初始化启动
+    initTheme();
     updatePreview();
   </script>
 </body>
