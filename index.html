@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>老人大字屏</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f5f5f5;
+      color: #212121;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      padding: 12px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    .label {
+      font-size: 14px;
+      color: #757575;
+      margin-bottom: 8px;
+    }
+    .preview-wrap {
+      flex: 1;
+      min-height: 180px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    #preview {
+      width: 100%;
+      max-height: 100%;
+      text-align: center;
+      word-break: break-word;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+    .panel {
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    }
+    textarea {
+      width: 100%;
+      min-height: 88px;
+      font-size: 20px;
+      line-height: 1.4;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 10px;
+      resize: vertical;
+      font-family: inherit;
+    }
+    textarea:focus {
+      outline: 2px solid #1565c0;
+      border-color: #1565c0;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      min-height: 56px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      background: #1565c0;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:active { background: #0d47a1; }
+
+    #fullscreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: #fff;
+      color: #000;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #fullscreen.active { display: flex; }
+    #fullscreenText {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      word-break: break-word;
+      line-height: 1.2;
+      font-weight: 700;
+      overflow: hidden;
+    }
+    #fullscreenHint {
+      font-size: 16px;
+      color: rgba(0,0,0,.45);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    @media (orientation: portrait) {
+      #fullscreen.active::before {
+        content: "请将手机横过来查看";
+        position: absolute;
+        top: max(12px, env(safe-area-inset-top));
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 14px;
+        color: #757575;
+        pointer-events: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <p class="label">大字预览（输入后自动更新）</p>
+    <div class="preview-wrap" id="previewBox">
+      <div id="preview">请输入文字</div>
+    </div>
+    <div class="panel">
+      <textarea id="input" placeholder="在这里输入要显示的文字（会自动同步到大字预览）" aria-label="输入文字"></textarea>
+      <button type="button" class="btn" id="btnFullscreen">横屏全屏显示</button>
+    </div>
+  </div>
+
+  <div id="fullscreen" role="dialog" aria-label="全屏大字">
+    <div id="fullscreenText"></div>
+    <p id="fullscreenHint">轻触屏幕返回</p>
+  </div>
+
+  <script>
+    const DEFAULT_TEXT = "请输入文字";
+    const input = document.getElementById("input");
+    const preview = document.getElementById("preview");
+    const previewBox = document.getElementById("previewBox");
+    const fullscreen = document.getElementById("fullscreen");
+    const fullscreenText = document.getElementById("fullscreenText");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+
+    function displayText() {
+      const t = input.value.trim();
+      return t || DEFAULT_TEXT;
+    }
+
+    function fitText(el, container, minPx, maxPx) {
+      const maxW = container.clientWidth || 300;
+      const maxH = container.clientHeight || 200;
+      if (maxW < 10 || maxH < 10) return;
+      let lo = minPx;
+      let hi = maxPx;
+      let best = minPx;
+      el.style.whiteSpace = "pre-wrap";
+      el.style.wordBreak = "break-word";
+      while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        el.style.fontSize = mid + "px";
+        const fits = el.scrollWidth <= maxW && el.scrollHeight <= maxH;
+        if (fits) {
+          best = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      el.style.fontSize = best + "px";
+    }
+
+    function updatePreview() {
+      preview.textContent = displayText();
+      requestAnimationFrame(() => fitText(preview, previewBox, 20, 96));
+    }
+
+    function updateFullscreen() {
+      fullscreenText.textContent = displayText();
+      requestAnimationFrame(() => {
+        const hint = document.getElementById("fullscreenHint");
+        const pad = 48;
+        const box = {
+          clientWidth: fullscreen.clientWidth - pad,
+          clientHeight: fullscreen.clientHeight - (hint ? hint.offsetHeight : 24) - pad
+        };
+        fitText(fullscreenText, box, 32, 220);
+      });
+    }
+
+    input.addEventListener("input", updatePreview);
+    window.addEventListener("resize", () => {
+      updatePreview();
+      if (fullscreen.classList.contains("active")) updateFullscreen();
+    });
+    window.addEventListener("orientationchange", () => {
+      setTimeout(() => {
+        updatePreview();
+        if (fullscreen.classList.contains("active")) updateFullscreen();
+      }, 250);
+    });
+
+    btnFullscreen.addEventListener("click", async () => {
+      fullscreen.classList.add("active");
+      document.body.style.overflow = "hidden";
+      updateFullscreen();
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
+        }
+      } catch (_) {}
+    });
+
+    function closeFullscreen() {
+      fullscreen.classList.remove("active");
+      document.body.style.overflow = "";
+      try {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      } catch (_) {}
+    }
+
+    fullscreen.addEventListener("click", closeFullscreen);
+    updatePreview();
+  </script>
+</body>
+</html>
